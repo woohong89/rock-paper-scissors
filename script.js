@@ -1,38 +1,71 @@
-// Step 1: Player choice
+// Score variables
 let humanScore = 0;
 let computerScore = 0;
-function getHumanChoice() {
-  return prompt('Rock, Paper, or Scissors?').toLowerCase();
-}
 
-const playerChoice = getHumanChoice();
-// Step 2 Computer choice
+// Get DOM elements (the divs we'll update)
+const resultsDiv = document.getElementById('results');
+const scoreDiv = document.getElementById('score');
+
+// Computer choice function (unchanged)
 function getComputerChoice() {
   const choices = ['rock', 'paper', 'scissors'];
   return choices[Math.floor(Math.random() * 3)];
 }
-const computerChoice = getComputerChoice();
-// Step 3 Compare
-function playRound(humanChoice, computerChoice) {
-  let results = '';
 
+// Play one round - REFACTORED
+function playRound(humanChoice) {
+  // Get computer's choice
+  const computerChoice = getComputerChoice();
+
+  let roundResult = '';
+
+  // Determine winner
   if (humanChoice === computerChoice) {
-    results = "It's a tie!";
+    roundResult = `It's a tie! Both chose ${humanChoice}`;
   } else if (
     (humanChoice === 'rock' && computerChoice === 'scissors') ||
     (humanChoice === 'paper' && computerChoice === 'rock') ||
     (humanChoice === 'scissors' && computerChoice === 'paper')
   ) {
-    results = 'You win!';
+    roundResult = `You win this round! ${humanChoice} beats ${computerChoice}`;
     humanScore++;
   } else {
-    results = 'Computer wins!';
+    roundResult = `Computer wins this round! ${computerChoice} beats ${humanChoice}`;
     computerScore++;
   }
 
-  console.log(
-    `You chose ${humanChoice}, computer chose ${computerChoice}. ${results}`
-  );
-  return results;
+  // Update the results div on the page
+  resultsDiv.textContent = roundResult;
+
+  // Update the score div on the page
+  scoreDiv.textContent = `Score - You: ${humanScore} | Computer: ${computerScore}`;
+
+  // Check if someone won the game (reached 5 points)
+  if (humanScore === 5) {
+    resultsDiv.textContent = `🎉 YOU WON THE GAME! Final Score: ${humanScore} - ${computerScore}`;
+    disableButtons();
+  } else if (computerScore === 5) {
+    resultsDiv.textContent = `😢 Computer won the game. Final Score: ${humanScore} - ${computerScore}`;
+    disableButtons();
+  }
 }
-playRound(playerChoice, computerChoice);
+
+// Disable buttons when game is over
+function disableButtons() {
+  document.getElementById('rock').disabled = true;
+  document.getElementById('paper').disabled = true;
+  document.getElementById('scissors').disabled = true;
+}
+
+// Event listeners for buttons
+document.getElementById('rock').addEventListener('click', () => {
+  playRound('rock');
+});
+
+document.getElementById('paper').addEventListener('click', () => {
+  playRound('paper');
+});
+
+document.getElementById('scissors').addEventListener('click', () => {
+  playRound('scissors');
+});
